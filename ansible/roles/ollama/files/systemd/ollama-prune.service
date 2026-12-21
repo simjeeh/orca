@@ -1,0 +1,9 @@
+[Unit]
+Description=Prune unused Podman resources for ollama
+After=ollama.service
+Requires=ollama.service
+
+[Service]
+Type=oneshot
+# Unused models are removed by the ollama_models module on each playbook run.
+ExecStart=/usr/bin/podman system prune -f

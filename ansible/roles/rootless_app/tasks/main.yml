@@ -1,0 +1,128 @@
+# Root writes files (owner set to the app user); the app user runs systemd and podman.
+- name: Create the group for {{ app_name }}
+  ansible.builtin.group:
+    name: "{{ app_user }}"
+    gid: "{{ app_uid }}"
+
+- name: Create the user for {{ app_name }}
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    uid: "{{ app_uid }}"
+    group: "{{ app_user }}"
+    shell: /bin/bash
+    comment: "Rootless podman: {{ app_name }}"
+    password_lock: true
+
+- name: Pin the subuid and subgid ranges
+  ansible.builtin.lineinfile:
+    path: "{{ item }}"
+    regexp: "^{{ app_user }}:"
+    line: "{{ app_user }}:{{ app_subid_start }}:{{ app_subid_count }}"
+  loop: [/etc/subuid, /etc/subgid]
+
+- name: Enable linger so the services run without a login
+  ansible.builtin.command:
+    cmd: "loginctl enable-linger {{ app_user }}"
+    creates: "/var/lib/systemd/linger/{{ app_user }}"
+
+- name: Wait for the user's systemd manager
+  ansible.builtin.wait_for:
+    path: "{{ app_runtime_dir }}/systemd/private"
+    timeout: 30
+  when: not ansible_check_mode
+
+- name: Create the app's data directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0750"
+  loop: "{{ app_root | data_dirs(app_data_dirs) }}"
+
+- name: Create the config directories in the home
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0750"
+  loop: "{{ app_home | under(app_home_dirs) }}"
+
+- name: Install the quadlet files
+  ansible.builtin.copy:
+    src: "{{ app_quadlet_src }}/"
+    dest: "{{ app_home }}/.config/containers/systemd/"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"
+  register: app_quadlets
+  notify: Restart app services
+
+- name: Install the plain systemd user units
+  ansible.builtin.copy:
+    src: "{{ app_systemd_src }}/"
+    dest: "{{ app_home }}/.config/systemd/user/"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0644"
+  when: app_systemd_src | length > 0
+  register: app_units
+
+- name: Reload the user's systemd so the quadlets become services
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    scope: user
+  become_user: "{{ app_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
+  when: app_quadlets.changed or app_units.changed
+
+- name: Create the podman secrets
+  containers.podman.podman_secret:
+    name: "{{ item.name }}"
+    data: "{{ item.value }}"
+    skip_existing: true
+    state: present
+  loop: "{{ app_secrets }}"
+  loop_control:
+    label: "{{ item.name }}"
+  become_user: "{{ app_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
+  no_log: true
+  diff: false
+
+- name: Pull the images the quadlets pin
+  containers.podman.podman_image:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ query('quadlets', app_quadlet_src, want='images') }}"
+  become_user: "{{ app_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
+  notify: Restart app services
+
+- name: Restart the services if a quadlet or an image changed
+  ansible.builtin.meta: flush_handlers
+
+- name: Make sure every service is running
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: started
+    scope: user
+  loop: "{{ query('quadlets', app_quadlet_src, want='services') }}"
+  become_user: "{{ app_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
+
+- name: Enable the timers
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    scope: user
+  loop: "{{ app_timers }}"
+  become_user: "{{ app_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"

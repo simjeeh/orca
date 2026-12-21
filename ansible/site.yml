@@ -1,0 +1,8 @@
+- name: Configure the workstation
+  hosts: all
+  become: true            # root by default; user-level tasks switch with `become_user`
+  roles:
+    - {role: podman_host,    tags: podman_host,           when: "'podman_host' in group_names"}
+    - {role: nvidia,         tags: nvidia,                when: "'nvidia' in group_names"}
+    - {role: ollama,         tags: [ollama, apps],        when: "'ollama' in group_names"}
+    - {role: vpn_downloader, tags: [vpn_downloader, apps], when: "'vpn_downloader' in group_names"}

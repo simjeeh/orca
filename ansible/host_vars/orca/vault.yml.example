@@ -1,0 +1,7 @@
+# Copy to vault.yml, fill in, then encrypt:  ansible-vault encrypt host_vars/orca/vault.yml
+vault_ollama_webui_email: ""
+vault_ollama_webui_password: ""
+vault_ollama_brave_api_key: ""
+vault_vpn_openvpn_user: ""
+vault_vpn_openvpn_password: ""
+vault_vpn_transmission_password: ""

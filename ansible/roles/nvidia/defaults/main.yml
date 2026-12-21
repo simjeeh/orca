@@ -1,0 +1,4 @@
+# The driver itself (akmod-nvidia, xorg-x11-drv-nvidia-cuda) comes from the base role, once that is ported.
+nvidia_toolkit_repo_url: https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo
+nvidia_toolkit_repo_file: /etc/yum.repos.d/nvidia-container-toolkit.repo
+nvidia_cdi_path: /etc/cdi/nvidia.yaml

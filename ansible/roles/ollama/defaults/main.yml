@@ -1,0 +1,14 @@
+ollama_user: svc-ollama
+ollama_uid: 2001
+ollama_subid_start: 200000
+ollama_data_dirs: [models, open-webui]
+ollama_models:
+  - gemma4:e4b
+  - qwen3.5:9b
+ollama_quadlet_src: "{{ playbook_dir }}/roles/ollama/files/quadlets"
+ollama_systemd_src: "{{ playbook_dir }}/roles/ollama/files/systemd"
+ollama_timers: [ollama-prune.timer]
+ollama_secrets:
+  - {name: ollama-webui-email,              value: "{{ vault_ollama_webui_email }}"}
+  - {name: ollama-webui-password,           value: "{{ vault_ollama_webui_password }}"}
+  - {name: ollama-webui-brave-search-api-key, value: "{{ vault_ollama_brave_api_key }}"}

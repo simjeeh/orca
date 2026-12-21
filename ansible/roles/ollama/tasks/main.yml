@@ -1,0 +1,20 @@
+- name: Set up ollama as its own rootless user
+  ansible.builtin.include_role:
+    name: rootless_app
+  vars:
+    app_name: ollama
+    app_user: "{{ ollama_user }}"
+    app_uid: "{{ ollama_uid }}"
+    app_subid_start: "{{ ollama_subid_start }}"
+    app_quadlet_src: "{{ ollama_quadlet_src }}"
+    app_data_dirs: "{{ ollama_data_dirs }}"
+    app_secrets: "{{ ollama_secrets }}"
+    app_systemd_src: "{{ ollama_systemd_src }}"
+    app_timers: "{{ ollama_timers }}"
+
+- name: Make the pulled models match the list
+  ollama_models:
+    models: "{{ ollama_models }}"
+  become_user: "{{ ollama_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ ollama_uid }}"

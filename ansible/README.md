@@ -1,0 +1,54 @@
+# Machine (Ansible)
+
+YAML orchestrates, Python does the logic. Each podman app runs as its **own unprivileged user**.
+This is a first slice: podman host, NVIDIA container toolkit, ollama, vpn-downloader.
+`fedoraSetup.sh` (dnf, Flatpak, Bluetooth, Tailscale, ...) is not ported yet and should become more roles in the same shape.
+
+## Use
+```bash
+sudo dnf install -y ansible-core
+ansible-galaxy collection install -r requirements.yml
+cp host_vars/orca/vault.yml.example host_vars/orca/vault.yml   # fill in, then:
+ansible-vault encrypt host_vars/orca/vault.yml
+# set podman_disk_uuid in host_vars/orca/main.yml (lsblk -f)
+
+ansible-playbook site.yml --syntax-check
+ansible-playbook site.yml -K --ask-vault-pass --check --diff    # preview (use on an already-provisioned machine)
+ansible-playbook site.yml -K --ask-vault-pass                   # apply
+ansible-playbook site.yml -K --ask-vault-pass --tags ollama     # one app
+```
+**Upgrading a container:** change the `Image=` tag in the quadlet, commit, run the playbook. The image is pulled and only that app restarts.
+**Fresh machine:** run once with `--skip-tags nvidia,ollama`, reboot (the NVIDIA driver needs it), then run again.
+**Tests:** `python3 -B -m unittest discover -s tests`
+
+## One user per app
+| App | User | uid | subuid/subgid range | Data |
+| --- | --- | --- | --- | --- |
+| ollama | `svc-ollama` | 2001 | 200000 +65536 | `/mnt/podman/ollama/.data` |
+| vpn-downloader | `svc-vpn-downloader` | 2002 | 265536 +65536 | `/mnt/podman/vpn-downloader/.data` |
+
+uid and subuid range are **pinned**, so files on the data disk keep their owner after a reinstall. Ranges must not overlap each other or
+any existing user: check `cat /etc/subuid` before the first run. Home is `/home/<user>`, so images live on the system disk; only `.data` is on `/mnt/podman`.
+
+Debug an app as its user: `sudo machinectl shell svc-ollama@` then `systemctl --user status ollama.service`, `podman ps`, `journalctl --user -u ollama.service`.
+
+## Layout
+- `roles/rootless_app`: generic role (user, linger, dirs, quadlets, secrets, image pull, start, restart-on-change). Called by each app role.
+- `roles/ollama`, `roles/vpn_downloader`: thin; they only set values. Quadlets are in `files/quadlets/`, unchanged from the old repo.
+- `library/ollama_models.py` replaces `ollama-init.service`; `library/cdi_spec.py` keeps `/etc/cdi/nvidia.yaml` current.
+- `lookup_plugins/quadlets.py` reads `Image=` and unit names from the quadlet files, so the tag is written in one place only.
+- `filter_plugins/podman_apps.py` builds the directory lists.
+
+## Moving from the old setup
+1. As your user: `systemctl --user disable --now` the old app units, remove the old symlinks in `~/.config/containers/systemd` and `~/.config/systemd/user`.
+2. Run the playbook. It creates the users and starts the apps with new, empty podman storage and new secrets (from the vault).
+3. Existing data under `/mnt/podman/<app>/.data` is owned by your user. For ollama and open-webui (container runs as root):
+   `sudo chown -R svc-ollama: /mnt/podman/ollama/.data`. Models can also just be re-pulled.
+   Transmission runs as a non-root id inside its container, so its files sit in *your* subuid range and need remapping, or let it start fresh.
+   Do this before first start, or stop the app first.
+
+## Known limits
+- `--check` needs the users to exist, so it is for machines that were already provisioned once.
+- Quadlets removed from the repo are not removed from the machine (copy, not sync). Delete them from `~/.config/containers/systemd` by hand.
+- Changing a user's subuid range after containers exist needs `podman system migrate` as that user.
+- Not run against real podman/systemd/Fedora here; see the notes in the chat.

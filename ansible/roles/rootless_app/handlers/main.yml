@@ -1,0 +1,9 @@
+- name: Restart app services
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: restarted
+    scope: user
+  loop: "{{ query('quadlets', app_quadlet_src, want='services') }}"
+  become_user: "{{ app_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"

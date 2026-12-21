@@ -1,0 +1,4 @@
+# Pinned to the versions this was tested against (ansible 12.3.0 / ansible-core 2.19).
+collections:
+  - {name: ansible.posix,      version: "2.1.0"}
+  - {name: containers.podman,  version: "1.18.0"}

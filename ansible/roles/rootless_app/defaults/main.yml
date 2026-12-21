@@ -1,0 +1,16 @@
+# Data only. The calling app role sets the required values (see meta/argument_specs.yml).
+app_data_dirs: []
+app_secrets: []
+app_systemd_src: ""
+app_timers: []
+app_subid_count: 65536
+
+app_root: "/mnt/podman/{{ app_name }}"
+app_home: "/home/{{ app_user }}"
+app_runtime_dir: "/run/user/{{ app_uid }}"
+app_home_dirs:
+  - .config
+  - .config/containers
+  - .config/containers/systemd
+  - .config/systemd
+  - .config/systemd/user
