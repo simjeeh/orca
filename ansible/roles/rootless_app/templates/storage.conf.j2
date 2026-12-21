@@ -1,0 +1,7 @@
+# Managed by Ansible. This user's own podman storage.
+# It overrides a system-wide /etc/containers/storage.conf, so a shared graphRoot there
+# (for example one on a data disk) cannot make several users share one podman database.
+[storage]
+driver = "overlay"
+graphRoot = "{{ app_home }}/.local/share/containers/storage"
+runRoot = "{{ app_runtime_dir }}/containers"

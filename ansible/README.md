@@ -29,8 +29,11 @@ ansible-playbook site.yml -K --ask-vault-pass --tags ollama     # one app
 
 uid and subuid range are **pinned**, so files on the data disk keep their owner after a reinstall. Ranges must not overlap each other or
 any existing user: check `cat /etc/subuid` before the first run. Home is `/home/<user>`, so images live on the system disk; only `.data` is on `/mnt/podman`.
+Each user also gets its own `~/.config/containers/storage.conf`. This matters: orca's `/etc/containers/storage.conf` sets `graphRoot = "/mnt/podman"` for
+everyone, which would make every app user share one podman database (the smoke test caught this). That system setting is not managed here; once the apps have moved,
+decide whether to keep it for your own podman, and note that `podman_host` makes `/mnt/podman` root-owned, so your own podman can no longer use it as a graph root.
 
-Debug an app as its user: `sudo machinectl shell svc-ollama@` then `systemctl --user status ollama.service`, `podman ps`, `journalctl --user -u ollama.service`.
+Debug an app as its user: `sudo -u svc-ollama env XDG_RUNTIME_DIR=/run/user/2001 bash` (run it from `cd /`) then `systemctl --user status ollama.service`, `podman ps`, `journalctl --user -u ollama.service`.
 
 ## Layout
 - `roles/rootless_app`: generic role (user, linger, dirs, quadlets, secrets, image pull, start, restart-on-change). Called by each app role.

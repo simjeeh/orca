@@ -33,6 +33,10 @@ class ParseTests(unittest.TestCase):
         items = [q.parse_quadlet(n, "") for n in ("b.container", "a.container", "a.pod")]
         self.assertEqual([i["file"] for i in q.order(items)], ["a.pod", "a.container", "b.container"])
 
+    def test_files_come_back_in_start_order(self):
+        items = [q.parse_quadlet(n, "") for n in ("b.container", "a.pod", "a.container")]
+        self.assertEqual(q.pick(q.order(items), "files"), ["a.pod", "a.container", "b.container"])
+
     def test_images_are_deduplicated_and_blanks_dropped(self):
         items = [{"image": "a:1"}, {"image": ""}, {"image": "a:1"}, {"image": "b:2"}]
         self.assertEqual(q.pick(items, "images"), ["a:1", "b:2"])

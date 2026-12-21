@@ -21,7 +21,7 @@ options:
     description: What to return.
     type: str
     default: services
-    choices: [services, images]
+    choices: [services, images, files]
 """
 
 # Start order, and the suffix Podman adds to the unit name of each kind.
@@ -62,6 +62,8 @@ def read_dir(directory):
 def pick(items, want):
     if want == "images":
         return list(dict.fromkeys(i["image"] for i in items if i["image"]))
+    if want == "files":
+        return [i["file"] for i in items]
     return [i["service"] for i in items]
 
 

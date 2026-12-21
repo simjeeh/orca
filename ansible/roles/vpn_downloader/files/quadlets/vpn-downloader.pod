@@ -1,6 +1,7 @@
 [Pod]
 PodName=vpn-downloader
 PublishPort=0.0.0.0:9091:9091
+PodmanArgs=--exit-policy=continue
 
 [Install]
 WantedBy=default.target

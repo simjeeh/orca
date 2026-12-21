@@ -1,1 +1,1 @@
-podman_packages: [podman, acl, systemd-container]
+podman_packages: [podman, acl]
