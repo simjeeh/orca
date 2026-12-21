@@ -1,4 +1,9 @@
 # The driver itself (akmod-nvidia, xorg-x11-drv-nvidia-cuda) comes from the base role, once that is ported.
 nvidia_toolkit_repo_url: https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo
 nvidia_toolkit_repo_file: /etc/yum.repos.d/nvidia-container-toolkit.repo
-nvidia_cdi_path: /etc/cdi/nvidia.yaml
+# python3-libsemanage lets ansible.posix.seboolean make its change persistent.
+nvidia_packages: [nvidia-container-toolkit, python3-libsemanage]
+# nvidia-cdi-refresh, shipped with the toolkit, writes this at boot and whenever the driver changes.
+nvidia_cdi_spec: /var/run/cdi/nvidia.yaml
+# Hand-made specs that would compete with it (podman also reads /etc/cdi).
+nvidia_stale_specs: [/etc/cdi/nvidia.yaml, /etc/cdi/nvidia.json]

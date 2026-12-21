@@ -35,10 +35,15 @@ decide whether to keep it for your own podman, and note that `podman_host` makes
 
 Debug an app as its user: `sudo -u svc-ollama env XDG_RUNTIME_DIR=/run/user/2001 bash` (run it from `cd /`) then `systemctl --user status ollama.service`, `podman ps`, `journalctl --user -u ollama.service`.
 
+## GPU
+Podman finds the GPU through a CDI spec. `nvidia-cdi-refresh` (part of the toolkit) writes it to `/var/run/cdi/nvidia.yaml` at boot and when the driver
+changes; the `nvidia` role only enables that and removes hand-made copies from `/etc/cdi`. Don't generate specs by hand and don't set `cdi_spec_dirs` in any
+`containers.conf`: a stale spec naming `/dev/dri/card0`, after the card had become `card1`, is what stopped Ollama in December 2026.
+
 ## Layout
 - `roles/rootless_app`: generic role (user, linger, dirs, quadlets, secrets, image pull, start, restart-on-change). Called by each app role.
 - `roles/ollama`, `roles/vpn_downloader`: thin; they only set values. Quadlets are in `files/quadlets/`, unchanged from the old repo.
-- `library/ollama_models.py` replaces `ollama-init.service`; `library/cdi_spec.py` keeps `/etc/cdi/nvidia.yaml` current.
+- `library/ollama_models.py` replaces `ollama-init.service`.
 - `lookup_plugins/quadlets.py` reads `Image=` and unit names from the quadlet files, so the tag is written in one place only.
 - `filter_plugins/podman_apps.py` builds the directory lists.
 

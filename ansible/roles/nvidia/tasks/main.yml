@@ -12,7 +12,7 @@
 
 - name: Install the NVIDIA Container Toolkit
   ansible.builtin.dnf:
-    name: nvidia-container-toolkit
+    name: "{{ nvidia_packages }}"
     state: present
 
 - name: Let containers use devices under SELinux
@@ -21,6 +21,37 @@
     state: true
     persistent: true
 
-- name: Keep the system-wide CDI spec current
-  cdi_spec:
-    path: "{{ nvidia_cdi_path }}"
+- name: Regenerate the CDI spec whenever the driver changes
+  ansible.builtin.systemd_service:
+    name: nvidia-cdi-refresh.path
+    enabled: true
+    state: started
+
+- name: Regenerate the CDI spec at every boot
+  ansible.builtin.systemd_service:
+    name: nvidia-cdi-refresh.service
+    enabled: true
+
+- name: Remove hand-made CDI specs that would compete with the generated one
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ nvidia_stale_specs }}"
+
+- name: Look for the generated CDI spec
+  ansible.builtin.stat:
+    path: "{{ nvidia_cdi_spec }}"
+  register: nvidia_spec
+
+- name: Generate the CDI spec now if it is missing
+  ansible.builtin.systemd_service:
+    name: nvidia-cdi-refresh.service
+    state: started
+  when: not nvidia_spec.stat.exists
+
+- name: Make sure the generated CDI spec exists
+  ansible.builtin.wait_for:
+    path: "{{ nvidia_cdi_spec }}"
+    timeout: 30
+    msg: "No CDI spec at {{ nvidia_cdi_spec }}. Is the NVIDIA driver loaded? After installing akmod-nvidia, reboot, then check: systemctl status nvidia-cdi-refresh.service"
+  when: not ansible_check_mode
