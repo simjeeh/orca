@@ -9,7 +9,7 @@
     name: "{{ app_user }}"
     uid: "{{ app_uid }}"
     group: "{{ app_user }}"
-    shell: /bin/bash
+    shell: "{{ app_shell }}"
     comment: "Rootless podman {{ app_name }}"
     password_lock: true
 
@@ -33,12 +33,14 @@
 
 - name: Create the app's data directories
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ item.path }}"
     state: directory
-    owner: "{{ app_user }}"
-    group: "{{ app_user }}"
+    owner: "{{ item.uid }}"
+    group: "{{ item.uid }}"
     mode: "0750"
-  loop: "{{ app_root | data_dirs(app_data_dirs) }}"
+  loop: "{{ app_root | owned_data_dirs(app_data_dirs, app_uid, app_subid_start, app_subid_count) }}"
+  loop_control:
+    label: "{{ item.path }}"
 
 - name: Create the config directories in the home
   ansible.builtin.file:

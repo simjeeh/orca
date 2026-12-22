@@ -1,4 +1,5 @@
 podman_packages: [podman, acl]
+podman_sddm_dropin: /etc/sddm.conf.d/50-hide-service-accounts.conf
 # fstab's last two fields. passno 2 = check this filesystem at boot, after the root filesystem.
 podman_disk_dump: "0"
 podman_disk_passno: "2"
