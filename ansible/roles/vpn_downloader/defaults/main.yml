@@ -6,6 +6,8 @@ vpn_downloader_data_dirs:
   - {name: downloads, uid: 911}
   - {name: config, uid: 911}
   - gluetun
+# Ports to forward to the tailnet (set per host in host_vars).
+vpn_downloader_tailnet_ports: []
 vpn_downloader_quadlet_src: "{{ playbook_dir }}/roles/vpn_downloader/files/quadlets"
 # An account allowed to read the finished downloads (set in host_vars); empty means only the app itself.
 vpn_downloader_download_reader: ""

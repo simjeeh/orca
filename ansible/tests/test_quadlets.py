@@ -57,6 +57,15 @@ class RepoPolicyTests(unittest.TestCase):
                     self.assertTrue(tag, "image has no tag")
                     self.assertNotEqual(tag, "latest")
 
+    def test_nothing_is_published_on_the_lan(self):
+        """Ports are published on 127.0.0.1 and reach your devices through tailscale serve."""
+        for path in (helpers.ROOT / "roles").glob("*/files/quadlets/*"):
+            for line in path.read_text().splitlines():
+                if line.strip().startswith("PublishPort="):
+                    with self.subTest("%s: %s" % (path.name, line.strip())):
+                        self.assertTrue(line.split("=", 1)[1].strip().startswith("127.0.0.1:"),
+                                        "publish on 127.0.0.1 and list the port in host_vars' *_tailnet_ports")
+
 
 if __name__ == "__main__":
     unittest.main()

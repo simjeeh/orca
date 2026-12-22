@@ -62,8 +62,23 @@ def owned_data_dirs(root, subdirs, app_uid, subid_start, subid_count=65536):
     return out
 
 
+def unpinned_images(images, pinned, keep_prefixes=("localhost/podman-pause",)):
+    """Names of local images to remove, from `podman images --format json`: tagged, used by no container,
+    and none of their names pinned by a quadlet. The pod infra image (localhost/podman-pause) is always kept."""
+    pinned = set(pinned)
+    out = []
+    for image in images or []:
+        names = image.get("Names") or []
+        if not names or int(image.get("Containers") or 0) > 0:
+            continue
+        if any(n in pinned or n.startswith(tuple(keep_prefixes)) for n in names):
+            continue
+        out.extend(names)
+    return out
+
+
 class FilterModule:
     def filters(self):
         return {"under": under, "data_dirs": data_dirs,
                 "missing_secrets": missing_secrets, "empty_answers": empty_answers,
-                "owned_data_dirs": owned_data_dirs}
+                "owned_data_dirs": owned_data_dirs, "unpinned_images": unpinned_images}

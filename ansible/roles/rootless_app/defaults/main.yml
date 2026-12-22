@@ -3,6 +3,8 @@ app_data_dirs: []
 app_secrets: []
 app_systemd_src: ""
 app_timers: []
+# Published ports to forward to the tailnet with `tailscale serve` (the pods publish on 127.0.0.1 only).
+app_tailnet_ports: []
 app_subid_count: 65536
 # Nobody logs in as an app user; Ansible and `sudo -u` do not need a login shell. The login screen hides nologin accounts.
 app_shell: /usr/sbin/nologin

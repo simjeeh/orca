@@ -2,11 +2,10 @@ ollama_user: svc-ollama
 ollama_uid: 2001
 ollama_subid_start: 200000
 ollama_data_dirs: [models, open-webui]
-# Tailnet port for Ollama's API via `tailscale serve` (0 = off). Set per host in host_vars.
-ollama_tailnet_port: 0
+# Ports to forward to the tailnet (set per host in host_vars).
+ollama_tailnet_ports: []
 ollama_models:
   - qwen4:35b-a3b
-  - gemma4:e4b
 ollama_quadlet_src: "{{ playbook_dir }}/roles/ollama/files/quadlets"
 ollama_systemd_src: "{{ playbook_dir }}/roles/ollama/files/systemd"
 ollama_timers: [ollama-prune.timer]

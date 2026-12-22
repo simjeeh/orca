@@ -65,5 +65,21 @@ class SecretFilterTests(unittest.TestCase):
         self.assertEqual(f.empty_answers(None), [])
 
 
+class ImageFilterTests(unittest.TestCase):
+    def test_unpinned_images(self):
+        images = [
+            {"Names": ["docker.io/ollama/ollama:0.40.21"], "Containers": 1},
+            {"Names": ["docker.io/ollama/ollama:0.20.5"], "Containers": 0},
+            {"Names": ["localhost/podman-pause:5.6.0-1"], "Containers": 0},
+            {"Names": None, "Containers": 0},
+            {"Names": ["ghcr.io/x/in-use:1"], "Containers": 2},
+        ]
+        self.assertEqual(f.unpinned_images(images, ["docker.io/ollama/ollama:0.40.21"]), ["docker.io/ollama/ollama:0.20.5"])
+
+    def test_a_pinned_image_stays_even_when_unused(self):
+        self.assertEqual(f.unpinned_images([{"Names": ["a/b:1"], "Containers": 0}], ["a/b:1"]), [])
+        self.assertEqual(f.unpinned_images(None, []), [])
+
+
 if __name__ == "__main__":
     unittest.main()

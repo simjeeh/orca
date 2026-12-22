@@ -125,3 +125,28 @@
   become_user: "{{ app_user }}"
   environment:
     XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
+
+- name: List the images {{ app_user }} has
+  ansible.builtin.command: podman images --format json
+  register: app_images
+  changed_when: false
+  check_mode: false
+  become_user: "{{ app_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
+
+- name: Remove images the quadlets no longer pin (leftovers from upgrades)
+  containers.podman.podman_image:
+    name: "{{ item }}"
+    state: absent
+  loop: "{{ app_images.stdout | from_json | unpinned_images(query('quadlets', app_quadlet_src, want='images')) }}"
+  become_user: "{{ app_user }}"
+  environment:
+    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
+
+- name: Forward the app's ports to the tailnet (only your tailnet; your ACL decides who connects)
+  tailscale_serve:
+    port: "{{ item }}"
+    target: "127.0.0.1:{{ item }}"
+    state: present
+  loop: "{{ app_tailnet_ports }}"
