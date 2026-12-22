@@ -7,5 +7,6 @@ podman_disk_fstype: ext4
 # Your own account may read vpn-downloader's finished downloads: upload-media rsyncs them as you.
 vpn_downloader_download_reader: orca
 
-# Ollama's API on the tailnet (http://orca:11434 from your devices). It is never published to the LAN.
-ollama_tailnet_port: 11434
+# Ports forwarded to the tailnet with tailscale serve (http://orca:<port> from your devices). Nothing is published on the LAN.
+ollama_tailnet_ports: [11434, 8080]   # Ollama API, Open WebUI
+vpn_downloader_tailnet_ports: [9091]  # Transmission

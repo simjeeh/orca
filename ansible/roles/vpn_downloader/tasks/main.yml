@@ -9,6 +9,7 @@
     app_quadlet_src: "{{ vpn_downloader_quadlet_src }}"
     app_data_dirs: "{{ vpn_downloader_data_dirs }}"
     app_secrets: "{{ vpn_downloader_secrets }}"
+    app_tailnet_ports: "{{ vpn_downloader_tailnet_ports }}"
 
 - name: Let {{ vpn_downloader_download_reader }} read the finished downloads (for upload-media)
   ansible.posix.acl:

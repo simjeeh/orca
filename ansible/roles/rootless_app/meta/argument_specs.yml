@@ -21,3 +21,4 @@ argument_specs:
       app_systemd_src: {type: str, description: Controller directory with plain systemd user units (optional).}
       app_shell:       {type: str, description: "Login shell; nologin by default, which also hides the user from the login screen."}
       app_timers:      {type: list, elements: str, description: Timer units to enable.}
+      app_tailnet_ports: {type: list, elements: int, description: "Published ports to forward to the tailnet with tailscale serve."}
