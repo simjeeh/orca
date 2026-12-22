@@ -24,5 +24,27 @@ class FilterTests(unittest.TestCase):
                 f.under("/home/u", [bad])
 
 
+class SecretFilterTests(unittest.TestCase):
+    WANTED = [{"name": "a", "prompt": "A"}, {"name": "b", "prompt": "B"}]
+
+    def test_missing_secrets(self):
+        self.assertEqual(f.missing_secrets(self.WANTED, ["a", ""]), [{"name": "b", "prompt": "B"}])
+        self.assertEqual(f.missing_secrets(self.WANTED, ["a", "b"]), [])
+        self.assertEqual(f.missing_secrets(self.WANTED, []), self.WANTED)
+
+    def test_empty_answers_names_only(self):
+        reg = {"results": [
+            {"item": {"name": "a"}, "user_input": "s3cret"},
+            {"item": {"name": "b"}, "user_input": "  "},
+            {"item": {"name": "c"}, "user_input": b""},
+            {"item": {"name": "d"}, "skipped": True},
+        ]}
+        self.assertEqual(f.empty_answers(reg), ["b", "c"])
+
+    def test_empty_answers_no_loop(self):
+        self.assertEqual(f.empty_answers({"results": [], "skipped": True}), [])
+        self.assertEqual(f.empty_answers(None), [])
+
+
 if __name__ == "__main__":
     unittest.main()

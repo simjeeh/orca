@@ -4,6 +4,6 @@ vpn_downloader_subid_start: 265536
 vpn_downloader_data_dirs: [downloads, config, gluetun]
 vpn_downloader_quadlet_src: "{{ playbook_dir }}/roles/vpn_downloader/files/quadlets"
 vpn_downloader_secrets:
-  - {name: vpn-downloader-openvpn-user,           value: "{{ vault_vpn_openvpn_user }}"}
-  - {name: vpn-downloader-openvpn-password,       value: "{{ vault_vpn_openvpn_password }}"}
-  - {name: vpn-downloader-transmission-password,  value: "{{ vault_vpn_transmission_password }}"}
+  - {name: vpn-downloader-openvpn-user,          prompt: "VPN username (Private Internet Access in Bitwarden)"}
+  - {name: vpn-downloader-openvpn-password,      prompt: "VPN password (Private Internet Access in Bitwarden)"}
+  - {name: vpn-downloader-transmission-password, prompt: "Transmission RPC password (Transmission in Bitwarden)"}

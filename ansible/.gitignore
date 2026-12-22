@@ -1,4 +1,2 @@
 __pycache__/
 *.retry
-.vault_pass
-host_vars/*/vault.yml.plain

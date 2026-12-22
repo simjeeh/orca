@@ -87,20 +87,8 @@
     XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
   when: app_quadlets.changed or app_units.changed
 
-- name: Create the podman secrets
-  containers.podman.podman_secret:
-    name: "{{ item.name }}"
-    data: "{{ item.value }}"
-    skip_existing: true
-    state: present
-  loop: "{{ app_secrets }}"
-  loop_control:
-    label: "{{ item.name }}"
-  become_user: "{{ app_user }}"
-  environment:
-    XDG_RUNTIME_DIR: "{{ app_runtime_dir }}"
-  no_log: true
-  diff: false
+# Create any missing podman secrets, prompting for their values (see secrets.yml)
+- ansible.builtin.import_tasks: secrets.yml
 
 - name: Pull the images the quadlets pin
   containers.podman.podman_image:
