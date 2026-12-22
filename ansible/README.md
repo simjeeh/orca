@@ -52,15 +52,19 @@ changes; the `nvidia` role only enables that and removes hand-made copies from `
 - `filter_plugins/podman_apps.py` builds the directory lists.
 
 ## Moving from the old setup
-1. As your user: `systemctl --user disable --now` the old app units, remove the old symlinks in `~/.config/containers/systemd` and `~/.config/systemd/user`.
-2. Run the playbook. It creates the users and starts the apps with new, empty podman storage, and asks for each app's secrets.
-3. Existing data under `/mnt/podman/<app>/.data` is owned by your user. For ollama and open-webui (container runs as root):
-   `sudo chown -R svc-ollama: /mnt/podman/ollama/.data`. Models can also just be re-pulled.
-   Transmission runs as a non-root id inside its container, so its files sit in *your* subuid range and need remapping, or let it start fresh.
-   Do this before first start, or stop the app first.
+Once, in this order. Everything before step 3 can be undone.
+1. Preview: `ansible-playbook migrate.yml -K --check` (how many files would change owner) and
+   `ansible-playbook site.yml -K --tags podman_host --check --diff` (fstab should stay as it is).
+2. As your user, stop and disable the old units (pods, containers, `ollama-init`, `ollama-prune.timer`) and move their links
+   out of `~/.config/containers/systemd`, `~/.config/systemd/user` and its `*.target.wants` folders into a backup folder.
+3. `ansible-playbook migrate.yml -K`: each app's `.data` goes to its user by numeric id. Your uid becomes the app's uid, and your
+   subuid range becomes the app's, so files written by non-root users inside a container (Transmission's) keep working.
+4. `ansible-playbook site.yml -K`: creates the users, asks for each app's secrets, pulls the images and starts everything.
+5. Check each app as its user (`podman ps`), the web UIs, and Ollama's `inference compute` line naming the GPU.
+Your old images and containers stay in `/mnt/podman` (`overlay*`, `libpod`, `db.sql`) until you remove them.
 
 ## Known limits
 - `--check` needs the users to exist, so it is for machines that were already provisioned once.
 - Quadlets removed from the repo are not removed from the machine (copy, not sync). Delete them from `~/.config/containers/systemd` by hand.
 - Changing a user's subuid range after containers exist needs `podman system migrate` as that user.
-- Not run against real podman/systemd/Fedora here; see the notes in the chat.
+- Tested on orca (Fedora 45, ansible-core 2.22) with a throwaway app, including secret prompts and GPU access as an app user.
