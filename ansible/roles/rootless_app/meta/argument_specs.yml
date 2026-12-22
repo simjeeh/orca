@@ -10,7 +10,7 @@ argument_specs:
       app_uid:         {type: int,  required: true, description: "Fixed uid, so files on the data disk keep their owner after a reinstall."}
       app_subid_start: {type: int,  required: true, description: "First subuid/subgid of this user's 65536-id range. Must not overlap another user."}
       app_quadlet_src: {type: path, required: true, description: Controller directory with the .pod and .container files.}
-      app_data_dirs:   {type: list, elements: str, description: "Folders to create under /mnt/podman/<app>/.data."}
+      app_data_dirs:   {type: list, elements: raw, description: "Folders under /mnt/podman/<app>/.data: a name (owned by the container's root) or {name, uid} with the uid that owns it inside the container."}
       app_secrets:
         type: list
         elements: dict

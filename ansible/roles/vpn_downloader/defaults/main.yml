@@ -1,7 +1,11 @@
 vpn_downloader_user: svc-vpn-downloader
 vpn_downloader_uid: 2002
 vpn_downloader_subid_start: 265536
-vpn_downloader_data_dirs: [downloads, config, gluetun]
+# Transmission runs as uid 911 (linuxserver's "abc") inside its container and takes ownership of its folders.
+vpn_downloader_data_dirs:
+  - {name: downloads, uid: 911}
+  - {name: config, uid: 911}
+  - gluetun
 vpn_downloader_quadlet_src: "{{ playbook_dir }}/roles/vpn_downloader/files/quadlets"
 vpn_downloader_secrets:
   - {name: vpn-downloader-openvpn-user,          prompt: "VPN username (Private Internet Access in Bitwarden)"}

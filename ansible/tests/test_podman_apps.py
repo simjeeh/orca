@@ -24,6 +24,25 @@ class FilterTests(unittest.TestCase):
                 f.under("/home/u", [bad])
 
 
+class OwnedDataDirTests(unittest.TestCase):
+    def test_names_belong_to_the_app_user(self):
+        self.assertEqual(f.owned_data_dirs("/r", ["models"], 2001, 200000), [
+            {"path": "/r", "uid": 2001}, {"path": "/r/.data", "uid": 2001}, {"path": "/r/.data/models", "uid": 2001}])
+
+    def test_container_user_911_maps_into_the_subuid_range(self):
+        out = f.owned_data_dirs("/r", [{"name": "config", "uid": 911}, "gluetun"], 2002, 265536)
+        self.assertEqual(out[2], {"path": "/r/.data/config", "uid": 266446})
+        self.assertEqual(out[3], {"path": "/r/.data/gluetun", "uid": 2002})
+
+    def test_uid_zero_is_the_app_user(self):
+        self.assertEqual(f.owned_data_dirs("/r", [{"name": "x", "uid": 0}], 2001, 200000)[2]["uid"], 2001)
+
+    def test_bad_entries_are_rejected(self):
+        for bad in ([{"uid": 5}], [{"name": "x", "uid": 70000}], [42], [{"name": "../x"}]):
+            with self.subTest(bad), self.assertRaises(Exception):
+                f.owned_data_dirs("/r", bad, 2001, 200000)
+
+
 class SecretFilterTests(unittest.TestCase):
     WANTED = [{"name": "a", "prompt": "A"}, {"name": "b", "prompt": "B"}]
 
