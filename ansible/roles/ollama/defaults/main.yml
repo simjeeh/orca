@@ -5,8 +5,8 @@ ollama_data_dirs: [models, open-webui]
 # Tailnet port for Ollama's API via `tailscale serve` (0 = off). Set per host in host_vars.
 ollama_tailnet_port: 0
 ollama_models:
+  - qwen4:35b-a3b
   - gemma4:e4b
-  # qwen3.5:9b needs a newer Ollama than 0.20.5; add it back after upgrading the image
 ollama_quadlet_src: "{{ playbook_dir }}/roles/ollama/files/quadlets"
 ollama_systemd_src: "{{ playbook_dir }}/roles/ollama/files/systemd"
 ollama_timers: [ollama-prune.timer]
