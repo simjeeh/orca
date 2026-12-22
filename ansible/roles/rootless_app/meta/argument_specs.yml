@@ -1,0 +1,22 @@
+argument_specs:
+  main:
+    short_description: One podman app that runs as its own unprivileged user
+    description:
+      - Creates the user, pins its subuid range, enables linger, installs the app's quadlets and
+        pulls the images they pin, then starts the services. Called by each app role.
+    options:
+      app_name:        {type: str,  required: true, description: "Short name, also the folder under /mnt/podman."}
+      app_user:        {type: str,  required: true, description: Unix user the app runs as.}
+      app_uid:         {type: int,  required: true, description: "Fixed uid, so files on the data disk keep their owner after a reinstall."}
+      app_subid_start: {type: int,  required: true, description: "First subuid/subgid of this user's 65536-id range. Must not overlap another user."}
+      app_quadlet_src: {type: path, required: true, description: Controller directory with the .pod and .container files.}
+      app_data_dirs:   {type: list, elements: str, description: "Folders to create under /mnt/podman/<app>/.data."}
+      app_secrets:
+        type: list
+        elements: dict
+        description: "Podman secrets to ask for when missing, as {name, prompt}."
+        options:
+          name:   {type: str, required: true}
+          prompt: {type: str, required: true}
+      app_systemd_src: {type: str, description: Controller directory with plain systemd user units (optional).}
+      app_timers:      {type: list, elements: str, description: Timer units to enable.}

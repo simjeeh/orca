@@ -1,0 +1,23 @@
+- name: Install podman and its helpers
+  ansible.builtin.dnf:
+    name: "{{ podman_packages }}"
+    state: present
+
+- name: Mount the podman data disk
+  ansible.posix.mount:
+    path: /mnt/podman
+    src: "UUID={{ podman_disk_uuid }}"
+    fstype: "{{ podman_disk_fstype }}"
+    opts: defaults,nofail
+    dump: "{{ podman_disk_dump }}"
+    passno: "{{ podman_disk_passno }}"
+    state: mounted
+  when: podman_disk_uuid | length > 0
+
+- name: Let every app user reach its folder under the mount
+  ansible.builtin.file:
+    path: /mnt/podman
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"

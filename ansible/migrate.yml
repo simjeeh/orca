@@ -1,0 +1,25 @@
+# One-time: hand the old apps' data (owned by your account and its subuid range) to the per-app users,
+# by numeric id, so it works before those users exist. Preview with --check. Safe to run again.
+- name: Move the old apps' data to the per-app users
+  hosts: all
+  become: true
+  vars_files:
+    - roles/ollama/defaults/main.yml
+    - roles/vpn_downloader/defaults/main.yml
+  vars:
+    migrate_old_uid: 1000            # id -u
+    migrate_old_subid_start: 524288  # grep "^$USER:" /etc/subuid
+  tasks:
+    - name: Hand ollama's data to {{ ollama_user }}
+      remap_owner:
+        path: /mnt/podman/ollama/.data
+        maps:
+          - {from: "{{ migrate_old_uid }}", to: "{{ ollama_uid }}", count: 1}
+          - {from: "{{ migrate_old_subid_start }}", to: "{{ ollama_subid_start }}", count: 65536}
+
+    - name: Hand vpn-downloader's data to {{ vpn_downloader_user }}
+      remap_owner:
+        path: /mnt/podman/vpn-downloader/.data
+        maps:
+          - {from: "{{ migrate_old_uid }}", to: "{{ vpn_downloader_uid }}", count: 1}
+          - {from: "{{ migrate_old_subid_start }}", to: "{{ vpn_downloader_subid_start }}", count: 65536}

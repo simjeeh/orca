@@ -1,0 +1,5 @@
+ansible_connection: local
+
+# The dedicated podman disk. Find these with: lsblk -f   (leave the UUID empty to skip fstab management)
+podman_disk_uuid: "396597a0-c306-402d-8f2f-636487ca2be7"
+podman_disk_fstype: ext4

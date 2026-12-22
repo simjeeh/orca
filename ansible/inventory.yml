@@ -1,0 +1,7 @@
+# Groups decide which roles a host gets (see site.yml). Per-host values live in host_vars/<host>/.
+all:
+  children:
+    podman_host:     {hosts: {orca: {}}}
+    nvidia:          {hosts: {orca: {}}}
+    ollama:          {hosts: {orca: {}}}
+    vpn_downloader:  {hosts: {orca: {}}}

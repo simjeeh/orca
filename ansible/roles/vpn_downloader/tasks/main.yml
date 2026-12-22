@@ -1,0 +1,11 @@
+- name: Set up vpn-downloader as its own rootless user
+  ansible.builtin.include_role:
+    name: rootless_app
+  vars:
+    app_name: vpn-downloader
+    app_user: "{{ vpn_downloader_user }}"
+    app_uid: "{{ vpn_downloader_uid }}"
+    app_subid_start: "{{ vpn_downloader_subid_start }}"
+    app_quadlet_src: "{{ vpn_downloader_quadlet_src }}"
+    app_data_dirs: "{{ vpn_downloader_data_dirs }}"
+    app_secrets: "{{ vpn_downloader_secrets }}"
