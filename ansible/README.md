@@ -25,7 +25,9 @@ ansible-playbook site.yml -K --tags ollama     # one app
 | ollama | `svc-ollama` | 2001 | 200000 +65536 | `/mnt/podman/ollama/.data` |
 | vpn-downloader | `svc-vpn-downloader` | 2002 | 265536 +65536 | `/mnt/podman/vpn-downloader/.data` |
 
-uid and subuid range are **pinned**, so files on the data disk keep their owner after a reinstall. Ranges must not overlap each other or
+uid and subuid range are **pinned**, so files on the data disk keep their owner after a reinstall. App users have a `nologin`
+shell, and `podman_host` adds an SDDM drop-in that hides such accounts from the login screen. (Plasma Login Manager currently ignores
+hide settings; if you switch to it, moving the app users below uid 1000 is the reliable alternative.) Ranges must not overlap each other or
 any existing user: check `cat /etc/subuid` before the first run. Home is `/home/<user>`, so images live on the system disk; only `.data` is on `/mnt/podman`.
 Each user also gets its own `~/.config/containers/storage.conf`. This matters: orca's `/etc/containers/storage.conf` sets `graphRoot = "/mnt/podman"` for
 everyone, which would make every app user share one podman database (the smoke test caught this). That system setting is not managed here; once the apps have moved,

@@ -4,6 +4,8 @@ app_secrets: []
 app_systemd_src: ""
 app_timers: []
 app_subid_count: 65536
+# Nobody logs in as an app user; Ansible and `sudo -u` do not need a login shell. The login screen hides nologin accounts.
+app_shell: /usr/sbin/nologin
 
 app_root: "/mnt/podman/{{ app_name }}"
 app_home: "/home/{{ app_user }}"

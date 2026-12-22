@@ -21,3 +21,17 @@
     owner: root
     group: root
     mode: "0755"
+
+- name: Look for SDDM's config folder
+  ansible.builtin.stat:
+    path: "{{ podman_sddm_dropin | dirname }}"
+  register: podman_sddm_dir
+
+- name: Keep the app users off the SDDM login screen
+  ansible.builtin.copy:
+    src: sddm-hide-service-accounts.conf
+    dest: "{{ podman_sddm_dropin }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: podman_sddm_dir.stat.exists
