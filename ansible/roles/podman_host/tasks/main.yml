@@ -35,3 +35,9 @@
     group: root
     mode: "0644"
   when: podman_sddm_dir.stat.exists
+
+- name: No system-wide podman graph root (each user, root included, keeps its own storage)
+  ansible.builtin.lineinfile:
+    path: /etc/containers/storage.conf
+    regexp: '(?i)^\s*graphroot\s*='
+    state: absent

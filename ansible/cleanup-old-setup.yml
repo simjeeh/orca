@@ -1,0 +1,59 @@
+# One-time: remove what the old setup left behind. Preview with --check --diff first. Safe to run again.
+# Only the paths listed here are touched; the apps' .data folders are never part of it.
+- name: Remove the old setup's leftovers
+  hosts: all
+  become: true
+  vars:
+    cleanup_user: orca
+    cleanup_uid: 1000
+    cleanup_home: /home/orca
+    cleanup_root_paths:
+      # your old podman storage, which used /mnt/podman as its graph root
+      - /mnt/podman/db.sql
+      - /mnt/podman/libpod
+      - /mnt/podman/networks
+      - /mnt/podman/overlay
+      - /mnt/podman/overlay-containers
+      - /mnt/podman/overlay-images
+      - /mnt/podman/overlay-layers
+      - /mnt/podman/secrets
+      - /mnt/podman/storage.lock
+      - /mnt/podman/userns.lock
+      - /mnt/podman/volumes
+      # helper folders the old installApps.sh linked next to each app's data
+      - /mnt/podman/ollama/config
+      - /mnt/podman/ollama/scripts
+      - /mnt/podman/vpn-downloader/scripts
+      # GPU spec set aside while fixing Ollama
+      - /etc/cdi/nvidia.yaml.stale-2026-04
+    cleanup_home_paths:
+      - .config/cdi
+      - .config/containers/containers.conf
+      - .config/containers/containers.conf.bak
+      - old-podman-units-2026-12-21
+  tasks:
+    - name: No system-wide podman graph root
+      ansible.builtin.lineinfile:
+        path: /etc/containers/storage.conf
+        regexp: '(?i)^\s*graphroot\s*='
+        state: absent
+
+    - name: Remove the old storage, helper folders and stale GPU spec
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop: "{{ cleanup_root_paths }}"
+
+    - name: Reset your own podman (the old storage in your home, with the old secrets)
+      ansible.builtin.command:
+        cmd: podman system reset --force
+        removes: "{{ cleanup_home }}/.local/share/containers/storage"
+      become_user: "{{ cleanup_user }}"
+      environment:
+        XDG_RUNTIME_DIR: "/run/user/{{ cleanup_uid }}"
+
+    - name: Remove the old config files and the unit-link backup in your home
+      ansible.builtin.file:
+        path: "{{ cleanup_home }}/{{ item }}"
+        state: absent
+      loop: "{{ cleanup_home_paths }}"
