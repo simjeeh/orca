@@ -72,7 +72,8 @@ Once, in this order. Everything before step 3 can be undone.
    subuid range becomes the app's, so files written by non-root users inside a container (Transmission's) keep working.
 4. `ansible-playbook site.yml -K`: creates the users, asks for each app's secrets, pulls the images and starts everything.
 5. Check each app as its user (`podman ps`), the web UIs, and Ollama's `inference compute` line naming the GPU.
-Your old images and containers stay in `/mnt/podman` (`overlay*`, `libpod`, `db.sql`) until you remove them.
+Afterwards, `cleanup-old-setup.yml` (preview with `--check --diff`) removes the old storage in `/mnt/podman`, resets your own podman
+and deletes the old helper folders and config files.
 
 ## Known limits
 - `--check` needs the users to exist, so it is for machines that were already provisioned once.
