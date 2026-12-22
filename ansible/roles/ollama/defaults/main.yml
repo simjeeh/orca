@@ -4,7 +4,7 @@ ollama_subid_start: 200000
 ollama_data_dirs: [models, open-webui]
 ollama_models:
   - gemma4:e4b
-  - qwen3.5:9b
+  # qwen3.5:9b needs a newer Ollama than 0.20.5; add it back after upgrading the image
 ollama_quadlet_src: "{{ playbook_dir }}/roles/ollama/files/quadlets"
 ollama_systemd_src: "{{ playbook_dir }}/roles/ollama/files/systemd"
 ollama_timers: [ollama-prune.timer]
