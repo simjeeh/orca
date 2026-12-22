@@ -263,13 +263,13 @@ ok "Tailscale configured (route ${LOCAL_IP}/32 advertised)"
 warn "Approve the route at login.tailscale.com/admin/machines if it's new"
 
 # =============================================================================
-# 10. Podman apps (as you, in your own user session)
+# 10. Podman apps (managed by Ansible; see ansible/README.md)
 # =============================================================================
-step "Installing Podman apps"
-USER_ID=$(id -u "${SUDO_USER}")
-as_user env XDG_RUNTIME_DIR="/run/user/${USER_ID}" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${USER_ID}/bus" \
-  bash "${SCRIPT_DIR}/podman/installApps.sh"
-ok "Podman apps installed"
+step "Preparing Ansible for the podman apps"
+dnf install -y ansible-core
+as_user ansible-galaxy collection install -r "${SCRIPT_DIR}/ansible/requirements.yml"
+ok "Ansible ready"
+warn "After the reboot, set up the apps: cd ${SCRIPT_DIR}/ansible && ansible-playbook site.yml -K"
 
 # =============================================================================
 # 11. Cleanup

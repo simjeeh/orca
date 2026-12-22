@@ -4,6 +4,7 @@ This repository contains scripts and configuration files for setting up and mana
 The `fedoraSetup.sh` is a script for automating the installation and configuration of Fedora on my machine. This includes setting up the desktop environment, installing software, and configuring system settings.
 ## Scripts
 The `scripts` directory contains various scripts for automating tasks and managing my Fedora desktop.
-## podman
-The `podman` directory contains configuration files for managing containerized applications on my Fedora desktop. This includes scripts for building and running containers, as well as configuration files for containerized applications.
-See the [podman README](podman/README.md)
+## Ansible
+The `ansible` directory sets up and maintains the podman apps (Ollama with Open WebUI, and the VPN downloader), each running rootless as its
+own user, plus what they need on the host: podman, the data disk and the NVIDIA container toolkit.
+See the [Ansible README](ansible/README.md).

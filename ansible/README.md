@@ -31,6 +31,8 @@ hide settings; if you switch to it, moving the app users below uid 1000 is the r
 any existing user: check `cat /etc/subuid` before the first run. Home is `/home/<user>`, so images live on the system disk; only `.data` is on `/mnt/podman`.
 A data folder owned by a container's non-root user is listed as `{name, uid}` with the uid inside the container (Transmission's
 `downloads` and `config`: 911), so the role gives it the matching host uid and never fights the container over ownership.
+`upload-media` copies finished downloads as you, so `vpn_downloader` gives your account (`vpn_downloader_download_reader` in
+`host_vars`) read access through its folders with an ACL; nobody else gets in.
 Each user also gets its own `~/.config/containers/storage.conf`. This matters: orca's `/etc/containers/storage.conf` sets `graphRoot = "/mnt/podman"` for
 everyone, which would make every app user share one podman database (the smoke test caught this). That system setting is not managed here; once the apps have moved,
 decide whether to keep it for your own podman, and note that `podman_host` makes `/mnt/podman` root-owned, so your own podman can no longer use it as a graph root.

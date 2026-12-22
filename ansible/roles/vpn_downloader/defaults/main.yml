@@ -7,6 +7,12 @@ vpn_downloader_data_dirs:
   - {name: config, uid: 911}
   - gluetun
 vpn_downloader_quadlet_src: "{{ playbook_dir }}/roles/vpn_downloader/files/quadlets"
+# An account allowed to read the finished downloads (set in host_vars); empty means only the app itself.
+vpn_downloader_download_reader: ""
+vpn_downloader_reader_paths:
+  - /mnt/podman/vpn-downloader
+  - /mnt/podman/vpn-downloader/.data
+  - /mnt/podman/vpn-downloader/.data/downloads
 vpn_downloader_secrets:
   - {name: vpn-downloader-openvpn-user,          prompt: "VPN username (Private Internet Access in Bitwarden)"}
   - {name: vpn-downloader-openvpn-password,      prompt: "VPN password (Private Internet Access in Bitwarden)"}

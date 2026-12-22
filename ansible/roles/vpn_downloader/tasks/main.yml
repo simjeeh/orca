@@ -9,3 +9,13 @@
     app_quadlet_src: "{{ vpn_downloader_quadlet_src }}"
     app_data_dirs: "{{ vpn_downloader_data_dirs }}"
     app_secrets: "{{ vpn_downloader_secrets }}"
+
+- name: Let {{ vpn_downloader_download_reader }} read the finished downloads (for upload-media)
+  ansible.posix.acl:
+    path: "{{ item }}"
+    entity: "{{ vpn_downloader_download_reader }}"
+    etype: user
+    permissions: rx
+    state: present
+  loop: "{{ vpn_downloader_reader_paths }}"
+  when: vpn_downloader_download_reader | length > 0
