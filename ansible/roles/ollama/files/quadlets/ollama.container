@@ -11,7 +11,7 @@ Image=docker.io/ollama/ollama:0.40.21
 ContainerName=ollama-ollama
 Pod=ollama.pod
 AddDevice=nvidia.com/gpu=all
-Environment=OLLAMA_CONTEXT_LENGTH=65536
+Environment=OLLAMA_CONTEXT_LENGTH=131072
 Environment=OLLAMA_KEEP_ALIVE=24h
 Environment=OLLAMA_MAX_LOADED_MODELS=1
 Environment=OLLAMA_NUM_PARALLEL=1
