@@ -2,6 +2,8 @@ ollama_user: svc-ollama
 ollama_uid: 2001
 ollama_subid_start: 200000
 ollama_data_dirs: [models, open-webui]
+# Tailnet port for Ollama's API via `tailscale serve` (0 = off). Set per host in host_vars.
+ollama_tailnet_port: 0
 ollama_models:
   - gemma4:e4b
   # qwen3.5:9b needs a newer Ollama than 0.20.5; add it back after upgrading the image

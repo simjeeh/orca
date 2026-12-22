@@ -18,3 +18,10 @@
   become_user: "{{ ollama_user }}"
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ ollama_uid }}"
+
+- name: Forward Ollama's API to the tailnet (only your tailnet; your ACL decides who connects)
+  tailscale_serve:
+    port: "{{ ollama_tailnet_port }}"
+    target: "127.0.0.1:11434"
+    state: present
+  when: ollama_tailnet_port | int > 0

@@ -39,6 +39,11 @@ decide whether to keep it for your own podman, and note that `podman_host` makes
 
 Debug an app as its user: `sudo -u svc-ollama env XDG_RUNTIME_DIR=/run/user/2001 bash` (run it from `cd /`) then `systemctl --user status ollama.service`, `podman ps`, `journalctl --user -u ollama.service`.
 
+## Reaching the apps
+Ollama's API listens on `127.0.0.1:11434` only, not on your LAN; Open WebUI reaches it inside the pod. With `ollama_tailnet_port`
+set in `host_vars`, `tailscale serve` forwards it to your tailnet, so your devices use `http://orca:11434` (your ACL decides who may).
+Open WebUI (8080) and Transmission (9091) are still published to the LAN; both ask for a login.
+
 ## Secrets
 Secrets are not stored in this repo. On each run, every app user's podman secrets are checked; any that are missing are asked for
 (typing is hidden) and saved straight into that user's podman store. Runs where everything exists ask nothing. To change a value,
